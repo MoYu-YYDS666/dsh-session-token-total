@@ -2,6 +2,8 @@
 
 English | [中文](README.zh.md)
 
+![Session Token Total icon](assets/icon-180.png)
+
 A tiny [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) plugin that shows the **cumulative historical token usage of the current conversation** right below the message composer.
 
 - Scoped **per session** — every conversation has its own counter.

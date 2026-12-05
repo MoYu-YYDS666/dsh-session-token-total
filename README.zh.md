@@ -2,6 +2,8 @@
 
 [English](README.md) | 中文
 
+![Session Token Total 图标](assets/icon-180.png)
+
 一个轻量的 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 插件，在输入框下方显示**当前对话的历史累计 token 用量**。
 
 - 每个会话独立统计，互不干扰。
