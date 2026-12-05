@@ -1,0 +1,59 @@
+{
+  "name": "dsh-session-token-total",
+  "version": "1.0.0",
+  "description": "在 DeepSeek Harness 输入框下方显示当前对话的历史累计 token 用量；每个会话独立统计，全局生效，纯插件零依赖。",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "token",
+    "usage",
+    "counter",
+    "composer"
+  ],
+  "homepage": "https://github.com/MoYu-YYDS666/dsh-session-token-total#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoYu-YYDS666/dsh-session-token-total.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MoYu-YYDS666/dsh-session-token-total/issues"
+  },
+  "author": "MoYu-YYDS666",
+  "license": "MIT",
+  "private": false,
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "README.zh.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-runtime",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

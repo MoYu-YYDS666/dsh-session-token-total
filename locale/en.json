@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Session token total",
+    "description": "Shows the cumulative historical token usage of the current conversation below the composer, scoped per session and applied globally.",
+    "detail": "docs/DETAIL.md"
+  }
+}

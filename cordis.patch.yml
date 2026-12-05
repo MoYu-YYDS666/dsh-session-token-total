@@ -1,0 +1,3 @@
+- insert:
+    - id: dsh-session-token-total
+      name: 'dsh-session-token-total'
