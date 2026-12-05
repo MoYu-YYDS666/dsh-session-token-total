@@ -19,15 +19,21 @@ A pill sits below the composer next to the other status readouts:
 ◇ 累计 · 128,432 token
 ```
 
-Click the pill to open a detail panel with the four disjoint buckets and the sum:
+The pill shows **two metrics at once** so it reconciles with the rest of DSH:
+
+- **净 (Net)** — `input + cache write + output`. Tokens newly produced or processed, excluding repeated cache hits. This is the intuitive "how much did I use" number.
+- **含缓存 (Incl. cache)** — `input + cache read + cache write + output`. Exactly the sum of the Statistics panel's *Context* (`input + cache read + cache write`) and *Output* columns.
+
+Click the pill for the full breakdown and an on-panel note explaining how each number maps to the Statistics panel and why cache-read inflates the cumulative figure:
 
 | Label | Meaning |
 | --- | --- |
-| 输入 (Input) | Uncached input tokens |
-| 缓存读 (Cache read) | Prompt tokens served from cache |
-| 缓存写 (Cache write) | Prompt tokens written to cache |
-| 输出 (Output) | Generated output tokens |
-| 合计 (Total) | The four buckets added together |
+| 输入（未缓存） / Input | Uncached input tokens |
+| 缓存读 / Cache read | Prompt tokens served from cache |
+| 缓存写 / Cache write | Prompt tokens written to cache |
+| 输出 / Output | Generated output tokens |
+| 净用量 / Net | Input + cache write + output |
+| 含缓存累计 / Incl. cache | Input + cache read + cache write + output |
 
 The label language follows the DSH UI locale (Simplified Chinese / English dictionaries are bundled). The pill uses the host theme tokens, so it inherits your light/dark appearance and font size.
 
@@ -61,7 +67,7 @@ dsh plugin --profile web remove dsh-session-token-total
 - The Client half (`client.js`) injects one component into the `conversation.composer.dock` slot and calls the slot standard prop `useProjection('tokenUsage')`, which returns `{ uncachedInputTokens, outputTokens, cacheReadTokens, cacheWriteTokens }` for the current session.
 - `tokenUsage` is a durable projection folded from the session log, so it is exact per provider-reported usage, persists across restarts, and never costs a model call.
 
-Because the four buckets are disjoint (reasoning tokens are already counted inside output), `total = input + cacheRead + cacheWrite + output` is the full historical token count for the session.
+The four buckets are disjoint (reasoning tokens are already counted inside output). **Cache read is counted again on every request** as the whole prompt context is re-sent, which is why the "含缓存累计" figure is much larger than "净用量" on a long conversation — both are correct, they answer different questions. The live-token-stats plugin shows the *current step's* output speed and first-token latency, while this plugin shows the *whole session's* cumulative usage; their numbers are not meant to match.
 
 ## Compatibility
 

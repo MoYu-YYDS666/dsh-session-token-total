@@ -11,6 +11,14 @@ window.__ModuleLoader__.load({
       return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
     }
 
+    /** Compact count for the headline: 54.9万 / 2040万 / 1.2亿. */
+    function formatCompact(n) {
+      if (typeof n !== 'number' || !Number.isFinite(n) || n < 0) return '0'
+      if (n >= 1e8) return (Math.round(n / 1e6) / 100) + '亿'
+      if (n >= 1e4) return (Math.round(n / 1e3) / 10) + '万'
+      return formatInt(n)
+    }
+
     const ROOT_STYLE = {
       display: 'flex',
       alignItems: 'center',
@@ -52,8 +60,8 @@ window.__ModuleLoader__.load({
       borderRadius: 'var(--dsw-radius-lg)',
       background: 'var(--dsw-specific-menu)',
       width: 'fit-content',
-      minWidth: 'min(260px, 100vw - 24px)',
-      maxWidth: 'min(400px, 100vw - 24px)',
+      minWidth: 'min(300px, 100vw - 24px)',
+      maxWidth: 'min(460px, 100vw - 24px)',
       backdropFilter: 'var(--dsw-menu-backdrop-filter)',
       '--dsw-elevation-stroke-color': 'var(--dsw-alias-border-l1)',
       boxShadow: 'var(--dsw-elevation-prominent)',
@@ -70,7 +78,7 @@ window.__ModuleLoader__.load({
     const PANEL_ANCHOR_STYLE = {
       positionAnchor: ANCHOR_NAME,
       bottom: 'calc(anchor(top) + 6px)',
-      left: 'clamp(12px, anchor(left), calc(100vw - 12px - min(400px, 100vw - 24px)))',
+      left: 'clamp(12px, anchor(left), calc(100vw - 12px - min(460px, 100vw - 24px)))',
     }
     const TITLE_STYLE = {
       color: 'var(--dsw-alias-label-primary)',
@@ -83,7 +91,7 @@ window.__ModuleLoader__.load({
     const TITLE_RULE_STYLE = { borderTop: '.5px solid var(--dsw-alias-border-l2)', marginBottom: 10 }
     const DETAILS_STYLE = {
       color: 'var(--dsw-alias-label-tertiary)',
-      gridTemplateColumns: 'minmax(76px,auto) minmax(0,1fr)',
+      gridTemplateColumns: 'minmax(84px,auto) minmax(0,1fr)',
       gap: '6px 16px',
       margin: 0,
       display: 'grid',
@@ -96,6 +104,16 @@ window.__ModuleLoader__.load({
       fontVariantNumeric: 'tabular-nums',
       textAlign: 'right',
     }
+    const NOTE_STYLE = {
+      marginTop: 12,
+      paddingTop: 10,
+      borderTop: '.5px solid var(--dsw-alias-border-l2)',
+      color: 'var(--dsw-alias-label-tertiary)',
+      fontSize: 11,
+      lineHeight: '17px',
+      whiteSpace: 'normal',
+    }
+    const NOTE_ROW = { display: 'flex', gap: 6, marginBottom: 4 }
 
     function TokenIcon() {
       return h('svg', {
@@ -139,15 +157,21 @@ window.__ModuleLoader__.load({
       const cacheRead = usage?.cacheReadTokens ?? 0
       const cacheWrite = usage?.cacheWriteTokens ?? 0
       const output = usage?.outputTokens ?? 0
-      const total = uncached + cacheRead + cacheWrite + output
-      const hasData = usage !== undefined && total > 0
+      // 净用量：真正新产生/新处理的 token（不含重复命中的缓存读）。
+      const net = uncached + cacheWrite + output
+      // 含缓存累计：与统计面板「上下文 + 输出」两列之和一致。
+      const all = uncached + cacheRead + cacheWrite + output
+      // 统计面板口径：上下文 = 输入 + 缓存读 + 缓存写。
+      const context = uncached + cacheRead + cacheWrite
+      const hasData = usage !== undefined && all > 0
 
       const details = [
-        { label: '输入', value: formatInt(uncached) },
+        { label: '输入（未缓存）', value: formatInt(uncached) },
         { label: '缓存读', value: formatInt(cacheRead) },
         { label: '缓存写', value: formatInt(cacheWrite) },
         { label: '输出', value: formatInt(output) },
-        { label: '合计', value: formatInt(total) },
+        { label: '净用量', value: formatInt(net) + '（输入 + 缓存写 + 输出）' },
+        { label: '含缓存累计', value: formatInt(all) + '（输入 + 缓存读 + 缓存写 + 输出）' },
       ]
 
       return h('div', { 'data-dsh-session-token-total': 'true', style: ROOT_STYLE },
@@ -161,16 +185,18 @@ window.__ModuleLoader__.load({
             },
             'aria-haspopup': 'dialog',
             'aria-expanded': open,
-            'aria-label': '本对话累计 token 用量 ' + formatInt(total),
-            title: '本对话历史累计 token 用量',
+            'aria-label': '本对话 token 用量：净 ' + formatInt(net) + '，含缓存累计 ' + formatInt(all),
+            title: '本对话历史累计 token 用量（点击看口径说明）',
             onClick: () => setOpen((v) => !v),
             onMouseEnter: () => setHovered(true),
             onMouseLeave: () => setHovered(false),
           },
             h('span', { style: ICON_STYLE, 'aria-hidden': true }, h(TokenIcon)),
-            h('span', { style: LABEL_STYLE },
-              h('span', { 'aria-hidden': true, style: { color: 'var(--dsw-alias-separator-primary)', marginRight: 6 } }, '累计'),
-              h('span', null, hasData ? formatInt(total) + ' token' : '— token'),
+            h('span', { style: LABEL_STYLE }, hasData
+              ? [h('span', { key: 'net' }, '净 ' + formatCompact(net)),
+                 h('span', { key: 'sep', 'aria-hidden': true, style: { color: 'var(--dsw-alias-separator-primary)', margin: '0 6px' } }, '·'),
+                 h('span', { key: 'all' }, '含缓存 ' + formatCompact(all))]
+              : h('span', null, '— token'),
             ),
           ),
         ),
@@ -187,6 +213,24 @@ window.__ModuleLoader__.load({
               details.flatMap((item, i) => [
                 h('dt', { key: 't' + i, style: TERM_STYLE }, item.label),
                 h('dd', { key: 'd' + i, style: VALUE_STYLE }, item.value),
+              ]),
+            ),
+            h('div', { style: NOTE_STYLE },
+              h('div', { style: NOTE_ROW }, [
+                h('span', { key: 'a', 'aria-hidden': true }, '•'),
+                h('span', { key: 'b' }, '统计面板的「上下文」= 输入 + 缓存读 + 缓存写 = ' + formatInt(context) + '；「输出」= ' + formatInt(output) + '；本插件「含缓存累计」= 两者之和。'),
+              ]),
+              h('div', { style: NOTE_ROW }, [
+                h('span', { key: 'a', 'aria-hidden': true }, '•'),
+                h('span', { key: 'b' }, '缓存读会在每一轮请求里把整段上下文重复计入，所以「含缓存累计」远大于「净用量」；比较实际用量时看「净用量」更直观。'),
+              ]),
+              h('div', { style: NOTE_ROW }, [
+                h('span', { key: 'a', 'aria-hidden': true }, '•'),
+                h('span', { key: 'b' }, '实时统计插件显示的是当前步骤的输出速度/首字延迟，本插件显示整个会话的累计用量，两者统计范围不同。'),
+              ]),
+              h('div', { style: NOTE_ROW }, [
+                h('span', { key: 'a', 'aria-hidden': true }, '•'),
+                h('span', { key: 'b' }, '数据来自 DSH 官方 tokenUsage 投影（服务商上报的 usage），按会话独立统计，重启后保留。'),
               ]),
             ),
           ),
